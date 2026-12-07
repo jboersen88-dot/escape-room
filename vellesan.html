@@ -91,6 +91,12 @@ textarea:focus{border-color:var(--accent);outline:none}
 .kleuren{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
 .kleur{min-height:110px;border-radius:16px;border:4px solid transparent;color:#fff;font-family:var(--display);font-weight:800;font-size:26px;cursor:pointer;box-shadow:0 6px 14px rgba(0,0,0,.12)}
 .kleur.geel{color:#3a2c00}
+.pop{display:inline-block;flex:0 0 auto}
+.pop svg{width:100%;height:100%;display:block}
+.poppen{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px}
+.popkeuze{display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 10px;border-radius:16px;border:3px solid var(--line);background:#fff;cursor:pointer;font-size:18px}
+.popkeuze:hover,.popkeuze:focus-visible{border-color:var(--kleur)}
+.center .pop{margin:0 auto}
 
 .taken{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
 .taak{display:flex;flex-direction:column;gap:6px;text-align:left;padding:18px;border-radius:16px;border:2px solid var(--line);background:#fff;cursor:pointer;min-height:150px}
@@ -136,20 +142,32 @@ const CONFIG = {
   DOCENTMODUS: "boersen",     // code om het docentscherm te openen (codes zien, iPad resetten)
   FOTOCODE: "BADGE",          // code die de docent intypt na het zien van de groepsfoto
   OPEN_DAG: "12 februari 2027",
-  /* Kleuren van de groepen. plek = waar de groep naartoe gaat voor de groepsfoto (stap 6).
-     volgorde = in welke volgorde de groep stap 2 t/m 5 ziet, zodat niet iedereen tegelijk bij de puzzel staat. */
+  /* Kleuren van de groepen. plek = waar de groep naartoe gaat voor de groepsfoto na de 4 opdrachten.
+     volgorde = met welke opdracht de groep begint (1 nepfoto, 2 krant, 3 puzzel, 4 jaartal), zodat niet iedereen tegelijk bij de puzzel staat. */
   KLEUREN: [
-    {id: "rood",   naam: "Rood",   hex: "#d63a2f", plek: "Ga naar de plek die de docent aanwijst", volgorde: [2,3,4,5]},
-    {id: "blauw",  naam: "Blauw",  hex: "#2563c9", plek: "Ga naar de plek die de docent aanwijst", volgorde: [3,4,5,2]},
-    {id: "groen",  naam: "Groen",  hex: "#1f8a4c", plek: "Ga naar de plek die de docent aanwijst", volgorde: [4,5,2,3]},
-    {id: "geel",   naam: "Geel",   hex: "#f2c21b", plek: "Ga naar de plek die de docent aanwijst", volgorde: [5,2,3,4]},
-    {id: "oranje", naam: "Oranje", hex: "#ee7d1f", plek: "Ga naar de plek die de docent aanwijst", volgorde: [2,4,3,5]},
-    {id: "paars",  naam: "Paars",  hex: "#7b3fb5", plek: "Ga naar de plek die de docent aanwijst", volgorde: [3,5,4,2]}
+    {id: "rood",   naam: "Rood",   hex: "#d63a2f", plek: "Ga naar de plek die de docent aanwijst", volgorde: [1,2,3,4]},
+    {id: "blauw",  naam: "Blauw",  hex: "#2563c9", plek: "Ga naar de plek die de docent aanwijst", volgorde: [2,3,4,1]},
+    {id: "groen",  naam: "Groen",  hex: "#1f8a4c", plek: "Ga naar de plek die de docent aanwijst", volgorde: [3,4,1,2]},
+    {id: "geel",   naam: "Geel",   hex: "#f2c21b", plek: "Ga naar de plek die de docent aanwijst", volgorde: [4,1,2,3]},
+    {id: "oranje", naam: "Oranje", hex: "#ee7d1f", plek: "Ga naar de plek die de docent aanwijst", volgorde: [1,3,2,4]},
+    {id: "paars",  naam: "Paars",  hex: "#7b3fb5", plek: "Ga naar de plek die de docent aanwijst", volgorde: [2,4,3,1]}
   ]
 };
 
+/* Poppetjes: eigen ontwerpen (SVG), één per groep. */
+const POPPETJES = [
+  {id: "vos", naam: "Vos Speurneus", svg: `<svg viewBox="0 0 120 120"><path d="M22 18l22 30h32l22-30-6 46c0 22-16 40-34 40S26 86 26 64z" fill="#f08205"/><path d="M30 66c6 12 16 20 30 22 14-2 24-10 30-22-8 4-18 6-30 6s-22-2-30-6z" fill="#fff"/><circle cx="46" cy="60" r="5" fill="#1d1d1b"/><circle cx="74" cy="60" r="5" fill="#1d1d1b"/><ellipse cx="60" cy="80" rx="7" ry="5" fill="#1d1d1b"/><path d="M28 24l12 18M92 24L80 42" stroke="#1d1d1b" stroke-width="4" stroke-linecap="round"/><circle cx="96" cy="94" r="12" fill="#cfe8ff" stroke="#1d1d1b" stroke-width="5"/><path d="M87 103l-12 12" stroke="#1d1d1b" stroke-width="7" stroke-linecap="round"/></svg>`},
+  {id: "uil", naam: "Uil Wijsneus", svg: `<svg viewBox="0 0 120 120"><ellipse cx="60" cy="68" rx="38" ry="44" fill="#8a5a33"/><ellipse cx="60" cy="82" rx="24" ry="26" fill="#e9cfa6"/><path d="M24 34l14 10M96 34L82 44" stroke="#8a5a33" stroke-width="10" stroke-linecap="round"/><circle cx="45" cy="52" r="15" fill="#fff" stroke="#1d1d1b" stroke-width="4"/><circle cx="75" cy="52" r="15" fill="#fff" stroke="#1d1d1b" stroke-width="4"/><path d="M60 50h0" stroke="#1d1d1b" stroke-width="4"/><circle cx="47" cy="53" r="6" fill="#1d1d1b"/><circle cx="73" cy="53" r="6" fill="#1d1d1b"/><path d="M54 66l6 9 6-9z" fill="#f2c21b"/><path d="M40 90q20 8 40 0" stroke="#c9a77a" stroke-width="3" fill="none"/></svg>`},
+  {id: "robot", naam: "Robot Bliep", svg: `<svg viewBox="0 0 120 120"><path d="M60 8v14" stroke="#1d1d1b" stroke-width="4"/><circle cx="60" cy="8" r="6" fill="#d63a2f"/><rect x="22" y="22" width="76" height="62" rx="14" fill="#9aa7b8" stroke="#1d1d1b" stroke-width="4"/><rect x="32" y="34" width="56" height="30" rx="8" fill="#16233a"/><rect x="40" y="42" width="12" height="12" rx="3" fill="#5ef2c4"/><rect x="68" y="42" width="12" height="12" rx="3" fill="#5ef2c4"/><path d="M44 74h32" stroke="#1d1d1b" stroke-width="4" stroke-linecap="round" stroke-dasharray="4 6"/><rect x="34" y="88" width="52" height="26" rx="8" fill="#7b8797" stroke="#1d1d1b" stroke-width="4"/><circle cx="60" cy="101" r="6" fill="#f08205"/><rect x="12" y="44" width="10" height="20" rx="4" fill="#7b8797"/><rect x="98" y="44" width="10" height="20" rx="4" fill="#7b8797"/></svg>`},
+  {id: "inktvis", naam: "Inktvis Inka", svg: `<svg viewBox="0 0 120 120"><path d="M24 62c0-30 16-50 36-50s36 20 36 50z" fill="#7b3fb5"/><path d="M26 60q-6 30 6 40q4-14 10-18q-2 20 10 30q4-18 8-22q4 4 8 22q12-10 10-30q6 4 10 18q12-10 6-40z" fill="#7b3fb5"/><circle cx="46" cy="48" r="10" fill="#fff"/><circle cx="74" cy="48" r="10" fill="#fff"/><circle cx="48" cy="50" r="5" fill="#1d1d1b"/><circle cx="72" cy="50" r="5" fill="#1d1d1b"/><path d="M50 66q10 8 20 0" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="40" cy="28" r="4" fill="#b98be0"/><circle cx="82" cy="34" r="3" fill="#b98be0"/></svg>`},
+  {id: "draak", naam: "Draakje Vonk", svg: `<svg viewBox="0 0 120 120"><path d="M34 26l8 12 6-16 8 14 8-16 6 16 8-12 4 18H30z" fill="#f2c21b"/><ellipse cx="60" cy="66" rx="36" ry="34" fill="#1f8a4c"/><ellipse cx="60" cy="82" rx="22" ry="14" fill="#7fd19c"/><circle cx="44" cy="58" r="9" fill="#fff"/><circle cx="76" cy="58" r="9" fill="#fff"/><circle cx="45" cy="59" r="4.5" fill="#1d1d1b"/><circle cx="75" cy="59" r="4.5" fill="#1d1d1b"/><circle cx="54" cy="80" r="3" fill="#145c32"/><circle cx="66" cy="80" r="3" fill="#145c32"/><path d="M96 70q16-4 16-20q-4 8-12 8" fill="#f08205"/><path d="M50 92q10 6 20 0" stroke="#145c32" stroke-width="3" fill="none"/></svg>`},
+  {id: "pinguin", naam: "Pinguïn Pim", svg: `<svg viewBox="0 0 120 120"><ellipse cx="60" cy="64" rx="36" ry="46" fill="#1d1d1b"/><path d="M60 36c18 0 26 18 26 36s-10 34-26 34-26-16-26-34 8-36 26-36z" fill="#fff"/><circle cx="50" cy="50" r="5" fill="#1d1d1b"/><circle cx="70" cy="50" r="5" fill="#1d1d1b"/><path d="M52 60l8 8 8-8z" fill="#f08205"/><path d="M40 106h16M64 106h16" stroke="#f08205" stroke-width="7" stroke-linecap="round"/><path d="M30 20h60l-6 10H36z" fill="#d63a2f"/><circle cx="60" cy="14" r="6" fill="#d63a2f"/></svg>`},
+  {id: "alien", naam: "Alien Zorp", svg: `<svg viewBox="0 0 120 120"><path d="M40 20l-8-12M80 20l8-12" stroke="#1d1d1b" stroke-width="4" stroke-linecap="round"/><circle cx="32" cy="8" r="5" fill="#f2c21b"/><circle cx="88" cy="8" r="5" fill="#f2c21b"/><path d="M60 16c26 0 42 22 42 46 0 26-20 46-42 46S18 88 18 62c0-24 16-46 42-46z" fill="#3fc1c9"/><circle cx="40" cy="56" r="10" fill="#fff"/><circle cx="60" cy="44" r="10" fill="#fff"/><circle cx="80" cy="56" r="10" fill="#fff"/><circle cx="40" cy="57" r="5" fill="#1d1d1b"/><circle cx="60" cy="45" r="5" fill="#1d1d1b"/><circle cx="80" cy="57" r="5" fill="#1d1d1b"/><path d="M44 80q16 14 32 0" stroke="#1d1d1b" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`},
+  {id: "egel", naam: "Egel Stekel", svg: `<svg viewBox="0 0 120 120"><path d="M14 80l8-14-10-8 14-6-6-14 16 2-2-16 14 8 4-16 10 12 10-12 4 16 14-8-2 16 16-2-6 14 14 6-10 8 8 14z" fill="#6b4a2e"/><ellipse cx="60" cy="80" rx="34" ry="28" fill="#e9cfa6"/><circle cx="48" cy="74" r="5" fill="#1d1d1b"/><circle cx="72" cy="74" r="5" fill="#1d1d1b"/><circle cx="60" cy="88" r="6" fill="#1d1d1b"/><circle cx="40" cy="88" r="5" fill="#f4a3a3"/><circle cx="80" cy="88" r="5" fill="#f4a3a3"/></svg>`}
+];
+
 /* =========================================================
-   STAP 1: STARTVRAGEN (ieder kind alleen)
+   START: STARTVRAGEN (ieder kind alleen). De groep met de hoogste score kiest als eerste een kleur en een poppetje.
    ========================================================= */
 const STARTVRAGEN = [
   {type: "mc", q: "Het Vellesan College staat in IJmuiden. Is dat juist of onjuist?", opts: ["Juist", "Onjuist"], goed: 0, uitleg: "Het Vellesan College staat in IJmuiden."},
@@ -176,26 +194,26 @@ const TREFWOORDEN = [
 ];
 
 /* =========================================================
-   STAP 2 T/M 5: CODES (groep, één iPad per kleur)
+   OPDRACHT 1 T/M 4: CODES (groep, één iPad per kleur)
    ========================================================= */
 const norm = s => String(s || "").toUpperCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^A-Z0-9]/g, "");
 const TAKEN = {
-  2: {titel: "De nepfoto", kort: "Welke werkweekfoto is nep?",
+  1: {titel: "De nepfoto", kort: "Welke werkweekfoto is nep?",
       tekst: "Aan de muur hangen vier foto's van de werkweek in Berlijn. Eén foto is nep! Hij is met AI veranderd. Kijk goed en gebruik hoofdstuk 7 en 9 van je boekje. Typ de code die op de nepfoto staat.",
       plaats: "Typ de code van de nepfoto", code: "ZEBRA",
       fout: v => ({GIRAF: "Die foto is echt. Hij staat ook in je boekje (hoofdstuk 7).", PANDA: "Die foto is echt. Hij staat ook in je boekje (hoofdstuk 7).", TIJGER: "Die foto is echt. Kijk nog eens goed naar de andere foto's."})[v] || "Kijk naar kleine dingen, zoals wielen en letters.",
       hints: ["Twee foto's staan ook in je boekje. Die zijn dus echt.", "Kijk naar kleine dingen, zoals de wielen van een fiets en letters op een bord."]},
-  3: {titel: "De krant en de woordzoeker", kort: "Zoek 5 fouten in de krant",
+  2: {titel: "De krant en de woordzoeker", kort: "Zoek 5 fouten in de krant",
       tekst: "In de twee krantenartikelen staan 5 fouten. Zoek in je boekje wat wél klopt. Streep die goede woorden weg in de woordzoeker. De letters die overblijven vormen een zin. Typ die zin in.",
       plaats: "Typ de zin uit de woordzoeker", code: "CHECKALTIJDJEBRONNEN",
       fout: v => v.startsWith("CHECK") ? "Je bent goed op weg! Lees alle letters die overblijven, van links naar rechts, rij voor rij." : "Dat is nog niet goed. Lees de letters die overblijven, van links naar rechts.",
       hints: ["De goede woorden staan alleen van links naar rechts of van boven naar beneden.", "Er blijven 20 letters over. De zin begint met CHECK."]},
-  4: {titel: "De puzzel", kort: "Eén puzzelstukje klopt niet",
+  3: {titel: "De puzzel", kort: "Eén puzzelstukje klopt niet",
       tekst: "Leg de puzzel van het schoolgebouw aan de Briniostraat. Vergelijk hem met de echte foto in je boekje (hoofdstuk 1). Eén stukje is met AI veranderd! Draai dat stukje om en typ het nummer in.",
       plaats: "Typ het nummer van het foute stukje", code: "18", cijfers: true,
       fout: v => v === "34" ? "Dat is het nummer van een oude puzzel. Draai het foute stukje om en kijk goed." : "Dat stukje klopt wel. Vergelijk de kleuren goed met de foto in je boekje.",
       hints: ["Kijk vooral naar de bovenkant van het gebouw.", "Kijk naar de toren. Heeft alles dezelfde kleur als in je boekje?"]},
-  5: {titel: "Het jaartal", kort: "Zoek een jaartal op",
+  4: {titel: "Het jaartal", kort: "Zoek een jaartal op",
       tekst: "In welk jaar werd de school het Vellesan College? Zoek het op in je boekje of op Google.",
       plaats: "Typ het jaartal", code: "1984", cijfers: true,
       fout: v => v === "989" || v === "0989" ? "Lees de vraag nog eens. Vraag je naar de plaats of naar de school?" : "Dat is niet het goede jaar. Kijk in hoofdstuk 2 van je boekje.",
@@ -205,8 +223,8 @@ const TAKEN = {
 /* =========================================================
    TOESTAND
    ========================================================= */
-const LS = "vellesan-8dec-v1";
-const fresh = () => ({fase: "start", naam: "", vi: 0, antw: {}, score: 0, kleur: null, open: null, klaar: {}, pogingen: {}, fotoKlaar: false, docent: false});
+const LS = "vellesan-8dec-v2";
+const fresh = () => ({fase: "start", naam: "", vi: 0, antw: {}, score: 0, kleur: null, pop: null, open: null, klaar: {}, pogingen: {}, fotoKlaar: false, docent: false});
 let S = load() || fresh();
 let foto = null; // de groepsfoto staat alleen in het geheugen van de iPad. Hij wordt nooit verstuurd of opgeslagen.
 let cur = {};    // tijdelijke invoer op het scherm
@@ -217,6 +235,8 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function toast(t){ const el = document.createElement("div"); el.className = "toast"; el.textContent = t; $("#toastbox").appendChild(el); setTimeout(() => el.remove(), 3000); }
 const kleur = () => CONFIG.KLEUREN.find(k => k.id === S.kleur);
+const poppetje = () => POPPETJES.find(p => p.id === S.pop);
+const popImg = (p, size) => p ? `<span class="pop" style="width:${size}px;height:${size}px">${p.svg}</span>` : "";
 const LEES = `<button class="lees" data-act="lees" aria-label="Lees voor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 010 7M19 5a10 10 0 010 14"/></svg>Lees voor</button>`;
 
 /* =========================================================
@@ -226,8 +246,8 @@ function render(){
   const k = kleur();
   document.documentElement.style.setProperty("--kleur", k ? k.hex : "#f08205");
   $("#chip").innerHTML = S.fase === "vragen" ? `<span class="pill">Vraag ${S.vi + 1} van ${STARTVRAGEN.length}</span>`
-    : k ? `<span class="pill"><span class="dot"></span>Groep ${esc(k.naam)} · ${Object.keys(S.klaar).length} van 4 codes</span>` : "";
-  const V = {start: vStart, naam: vNaam, vragen: vVraag, score: vScore, kleur: vKleur, hub: vHub, taak: vTaak, plek: vPlek, groepsfoto: vFoto, feest: vFeest, docent: vDocent};
+    : k && S.pop ? `<span class="pill">${popImg(poppetje(), 30)}<span class="dot"></span>${esc(poppetje().naam)} · ${Object.keys(S.klaar).length} van 4 codes</span>` : "";
+  const V = {start: vStart, naam: vNaam, poppetje: vPoppetje, vragen: vVraag, score: vScore, kleur: vKleur, hub: vHub, taak: vTaak, plek: vPlek, groepsfoto: vFoto, feest: vFeest, docent: vDocent};
   $("#app").innerHTML = (V[S.fase] || vStart)();
   save();
   const f = $("#app [autofocus]"); if (f) setTimeout(() => f.focus(), 50);
@@ -249,9 +269,9 @@ function vStart(){
 
 function vNaam(){
   return `<section class="card stack">
-    <span class="tag">Stap 1 · Startvragen</span>
+    <span class="tag">De start · Startvragen</span>
     <h2>Wat is je voornaam?</h2>
-    <p class="lead">Je beantwoordt ${STARTVRAGEN.length} vragen. Pak je boekje erbij! Wie de meeste vragen goed heeft, mag als eerste een kleur kiezen.</p>
+    <p class="lead">Je beantwoordt ${STARTVRAGEN.length} vragen. Pak je boekje erbij! Daarna tellen we de punten van je groep. De groep met de meeste punten mag als eerste een kleur en een poppetje kiezen!</p>
     <input type="text" id="naam" maxlength="30" autocomplete="off" autocapitalize="words" placeholder="Je voornaam" value="${esc(S.naam)}" autofocus>
     <div class="row"><button class="btn go" data-act="startVragen">Begin</button></div>
   </section>
@@ -297,32 +317,42 @@ function vScore(){
     <span class="tag">Klaar, ${esc(S.naam)}!</span>
     <p>Jouw score:</p>
     <div class="groot">${S.score} <span style="font-size:.45em;color:var(--soft)">van ${STARTVRAGEN.length}</span></div>
-    <p>Laat dit scherm zien aan de docent. Wie de meeste punten heeft, kiest als eerste een kleur.</p>
-    <div class="row" style="justify-content:center"><button class="btn navy" data-act="naarKleur">Verder: kies je kleur</button></div>
+    <p>Laat dit scherm zien aan de docent. De groep met de meeste punten kiest als eerste een kleur en een poppetje. Daarna de groep met de op één na meeste punten, en zo verder.</p>
+    <div class="row" style="justify-content:center"><button class="btn navy" data-act="naarKleur">Onze groep mag kiezen</button></div>
   </section>`;
 }
 
 function vKleur(){
   return `<section class="card stack">
     <span class="tag">Jullie groep</span>
-    <h2>Welke kleur is jullie groep?</h2>
-    <p class="lead">Kies de kleur die jullie van de docent hebben gekregen.</p>
+    <h2>Kies jullie kleur</h2>
+    <p class="lead">Is het jullie beurt? Kies een kleur die nog vrij is.</p>
     <div class="kleuren">${CONFIG.KLEUREN.map(k => `<button class="kleur ${k.id}" style="background:${k.hex}" data-act="kleur" data-k="${k.id}">${esc(k.naam)}</button>`).join("")}</div>
   </section>
   <div class="foot"><button class="link" data-act="home">Terug</button></div>`;
 }
 
-function volgorde(){ return (kleur() || CONFIG.KLEUREN[0]).volgorde; }
-function vHub(){
-  const v = volgorde(), volg = v.find(n => !S.klaar[n]);
+function vPoppetje(){
   return `<section class="card stack">
     <span class="tag">Groep ${esc(kleur().naam)}</span>
-    <h2>Kraak de 4 codes</h2>
+    <h2>Kies jullie poppetje</h2>
+    <p class="lead">Dit poppetje is jullie onderzoeker. Het gaat de hele tijd met jullie mee. Kies er een die nog vrij is.</p>
+    <div class="poppen">${POPPETJES.map(p => `<button class="popkeuze" data-act="pop" data-p="${p.id}">${popImg(p, 96)}<b>${esc(p.naam)}</b></button>`).join("")}</div>
+  </section>
+  <div class="foot"><button class="link" data-act="naarKleur">Andere kleur kiezen</button></div>`;
+}
+
+function volgorde(){ return (kleur() || CONFIG.KLEUREN[0]).volgorde; }
+function vHub(){
+  const v = volgorde(), volg = v.find(n => !S.klaar[n]), p = poppetje();
+  return `<section class="card stack">
+    <div class="row" style="gap:16px;flex-wrap:nowrap">${popImg(p, 84)}<div class="stack" style="gap:4px"><span class="tag">Groep ${esc(kleur().naam)} · ${esc(p ? p.naam : "")}</span>
+    <h2>Kraak de 4 codes</h2></div></div>
     <p class="lead">Begin bij de opdracht met de oranje rand. Daarna mag je zelf kiezen. Is een plek druk? Doe dan eerst een andere opdracht.</p>
-    <div class="taken">${v.map((n, i) => {
+    <div class="taken">${[1, 2, 3, 4].map(n => {
       const t = TAKEN[n], ok = S.klaar[n];
       return `<button class="taak ${ok ? "klaar" : n === volg ? "volgende" : ""}" data-act="taak" data-n="${n}" ${ok ? "disabled" : ""}>
-        <span class="nr">${i + 1}</span><b>${esc(t.titel)}</b><span class="lead" style="font-size:17px">${esc(t.kort)}</span>
+        <span class="nr">${n}</span><b>${esc(t.titel)}</b><span class="lead" style="font-size:17px">${esc(t.kort)}</span>
         <span class="st">${ok ? "✓ Code gekraakt" : "Nog te doen"}</span></button>`;
     }).join("")}</div>
   </section>`;
@@ -332,7 +362,7 @@ function vTaak(){
   const n = S.open, t = TAKEN[n], p = S.pogingen[n] || 0;
   const hints = t.hints.slice(0, Math.min(t.hints.length, Math.floor(p / 2)));
   return `<section class="card stack">
-    <div class="row" style="justify-content:space-between"><span class="tag">Opdracht: ${esc(t.titel)}</span>${LEES}</div>
+    <div class="row" style="justify-content:space-between"><span class="tag">Opdracht ${n}: ${esc(t.titel)}</span>${LEES}</div>
     <p class="leestekst" style="font-size:22px">${esc(t.tekst)}</p>
     <div class="inl"><input type="text" id="code" ${t.cijfers ? 'inputmode="numeric"' : 'autocapitalize="characters"'} autocomplete="off" autocorrect="off" spellcheck="false" placeholder="${esc(t.plaats)}" autofocus>
       <button class="btn go" data-act="checkCode">Check</button></div>
@@ -346,6 +376,7 @@ function vPlek(){
   const k = kleur();
   return `<section class="card stack center">
     <span class="tag">Alle 4 codes gekraakt!</span>
+    ${popImg(poppetje(), 110)}
     <h2>Goed gedaan, groep ${esc(k.naam)}!</h2>
     <p>Jullie laatste opdracht wacht op deze plek:</p>
     <div class="plek">${esc(k.plek)}</div>
@@ -373,6 +404,7 @@ function vFoto(){
 function vFeest(){
   return `<section class="card stack center">
     <span class="tag">Gelukt!</span>
+    ${popImg(poppetje(), 130)}
     <h1>Jullie hebben het Vellesan onderzocht!</h1>
     <p style="font-size:24px">Haal je <b>prébadge</b> op voor je Vellesan Ontdekt-paspoort.</p>
     <p>Neem hem mee naar de open dag op <b>${esc(CONFIG.OPEN_DAG)}</b>. Tot dan!</p>
@@ -388,13 +420,13 @@ function vDocent(){
   </section><div class="foot"><button class="link" data-act="terug">Terug</button></div>`;
   return `<section class="card stack">
     <h2>Docentscherm</h2>
-    <p class="lead">Status van deze iPad: ${S.kleur ? "groep " + esc(kleur().naam) + ", " + Object.keys(S.klaar).length + " van 4 codes" : S.naam ? esc(S.naam) + ", startvragen, score " + S.score : "nog niet begonnen"}. AI-nakijker: ${CONFIG.WORKER_URL ? "aan" : "uit (trefwoorden)"}.</p>
+    <p class="lead">Status van deze iPad: ${S.kleur ? "groep " + esc(kleur().naam) + (S.pop ? " (" + esc(poppetje().naam) + ")" : "") + ", " + Object.keys(S.klaar).length + " van 4 codes" : S.naam ? esc(S.naam) + ", startvragen, score " + S.score : "nog niet begonnen"}. AI-nakijker: ${CONFIG.WORKER_URL ? "aan" : "uit (trefwoorden)"}.</p>
     <table class="codes">
-      <tr><td>Stap 2 nepfoto</td><td><b>ZEBRA</b> (foto C, fietstocht: voorwiel zonder spaken). Echt: GIRAF, PANDA, TIJGER</td></tr>
-      <tr><td>Stap 3 krant</td><td><b>CHECK ALTIJD JE BRONNEN</b> (spaties en hoofdletters tellen niet)</td></tr>
-      <tr><td>Stap 4 puzzel</td><td><b>18</b> (koepelstukje, bovenste rij, 5e van links)</td></tr>
-      <tr><td>Stap 5 jaartal</td><td><b>1984</b> (989 geeft een hint)</td></tr>
-      <tr><td>Stap 7 groepsfoto</td><td>docent typt <b>${esc(CONFIG.FOTOCODE)}</b></td></tr>
+      <tr><td>Opdracht 1 nepfoto</td><td><b>ZEBRA</b> (foto C, fietstocht: voorwiel zonder spaken). Echt: GIRAF, PANDA, TIJGER</td></tr>
+      <tr><td>Opdracht 2 krant</td><td><b>CHECK ALTIJD JE BRONNEN</b> (spaties en hoofdletters tellen niet)</td></tr>
+      <tr><td>Opdracht 3 puzzel</td><td><b>18</b> (koepelstukje, bovenste rij, 5e van links)</td></tr>
+      <tr><td>Opdracht 4 jaartal</td><td><b>1984</b> (989 geeft een hint)</td></tr>
+      <tr><td>Groepsfoto</td><td>docent typt <b>${esc(CONFIG.FOTOCODE)}</b></td></tr>
       <tr><td>Plekken</td><td>${CONFIG.KLEUREN.map(k => esc(k.naam) + ": " + esc(k.plek)).join("<br>")}</td></tr>
     </table>
     <div class="row">
@@ -483,7 +515,8 @@ const A = {
   check(){ check(); },
   volgende(){ cur = {}; if (S.vi + 1 < STARTVRAGEN.length) S.vi++; else { S.fase = "score"; if (S.score >= 6) confetti(); } render(); window.scrollTo(0, 0); },
   naarKleur(){ S.fase = "kleur"; render(); },
-  kleur(el){ S.kleur = el.dataset.k; S.fase = "hub"; render(); },
+  kleur(el){ S.kleur = el.dataset.k; S.fase = "poppetje"; render(); },
+  pop(el){ S.pop = el.dataset.p; S.fase = "hub"; render(); window.scrollTo(0, 0); },
   hub(){ S.fase = "hub"; cur = {}; render(); },
   taak(el){ S.open = Number(el.dataset.n); S.fase = "taak"; cur = {}; render(); },
   checkCode(){ checkCode(); },
@@ -547,11 +580,12 @@ function confetti(){
 
 (function init(){
   if (S.fase === "docent") S.fase = "start";
+  if (["hub","taak","plek","groepsfoto","feest"].includes(S.fase) && (!S.kleur || !S.pop)) S.fase = S.kleur ? "poppetje" : "kleur";
   if (S.fase === "groepsfoto") foto = null; // na herladen is de foto weg (privacy)
   S.docent = false;
   render();
 })();
-window.__V = {get S(){ return S; }, A, TAKEN, STARTVRAGEN, CONFIG, norm, trefwoordNakijk};
+window.__V = {get S(){ return S; }, A, POPPETJES, TAKEN, STARTVRAGEN, CONFIG, norm, trefwoordNakijk};
 </script>
 </body>
 </html>
