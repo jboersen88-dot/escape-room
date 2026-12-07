@@ -1,0 +1,557 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Onderzoek het Vellesan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fraunces:opsz,wght@9..144,700;9..144,800&display=swap">
+<style>
+/* Escape room "Onderzoek het Vellesan" voor kinderen uit groep 7 en 8 (informatieavond 8 december 2026).
+   Licht en vrolijk, grote knoppen voor de iPad, korte zinnen. */
+:root{
+  --bg:#fdf6ee;
+  --card:#ffffff;
+  --ink:#1d1d1b;
+  --soft:#5c5650;
+  --line:#ecdccb;
+  --navy:#1d1d1b;          /* donker, zoals de letters in het Vellesan-logo */
+  --oranje:#f08205;        /* Vellesan-oranje, gemeten in het logo van de Vellesan-teaserfilm */
+  --accent:#f08205;
+  --accent-ink:#1d1d1b;
+  --good:#1f8a4c; --good-soft:#e5f6ec;
+  --bad:#c0392b; --bad-soft:#fdecea;
+  --info-soft:#fdf0e1;
+  --kleur:#f08205;
+  --display:"Fraunces",Georgia,serif;
+  --body:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{min-height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:20px;line-height:1.5;
+  padding:0 max(16px,env(safe-area-inset-right,0px)) 48px max(16px,env(safe-area-inset-left,0px))}
+.wrap{max-width:820px;margin:0 auto}
+h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,6vw,52px);font-weight:800;color:var(--ink)}
+h2{font-size:clamp(26px,4vw,34px);font-weight:800}
+h3{font-size:22px;font-weight:700}
+p{margin:0}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+.top{position:sticky;top:0;z-index:20;background:var(--oranje);color:var(--ink);margin:0 calc(-1*max(16px,env(safe-area-inset-left,0px)));
+  padding:calc(10px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px))}
+.top .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{font-family:var(--display);font-weight:800;font-size:20px}
+.brand small{display:block;font-family:var(--body);font-weight:400;font-size:14px}
+.dot{width:16px;height:16px;border-radius:50%;background:var(--kleur);border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.25)}
+.pill{display:inline-flex;align-items:center;gap:8px;background:#fff;border-radius:999px;padding:6px 14px;font-weight:700;font-size:17px}
+
+main{padding-top:24px;display:flex;flex-direction:column;gap:20px}
+.card{background:var(--card);border-radius:16px;padding:24px;box-shadow:0 2px 0 var(--line),0 10px 24px rgba(120,60,0,.08)}
+.stack{display:flex;flex-direction:column;gap:14px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.lead{color:var(--soft)}
+.tag{font-size:15px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#b55f00}
+
+.btn{min-height:58px;padding:12px 26px;border-radius:14px;border:2px solid var(--navy);background:#fff;color:var(--navy);font-weight:700;font-size:20px;cursor:pointer;touch-action:manipulation}
+.btn.go{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.navy{background:var(--navy);color:#fff}
+.btn.small{min-height:46px;padding:8px 18px;font-size:17px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.link{background:none;border:0;color:var(--soft);text-decoration:underline;cursor:pointer;padding:8px 4px;font-size:16px}
+
+input[type=text]{width:100%;background:#fff;border:2px solid var(--line);border-radius:12px;padding:14px 16px;font-size:22px}
+input[type=text]:focus{border-color:var(--accent);outline:none}
+.inl{display:flex;gap:10px;flex-wrap:wrap}
+.inl input{flex:1 1 200px;width:auto}
+textarea{width:100%;min-height:130px;background:#fff;border:2px solid var(--line);border-radius:12px;padding:14px 16px;font-size:20px;resize:vertical}
+textarea:focus{border-color:var(--accent);outline:none}
+
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{display:flex;align-items:center;gap:14px;text-align:left;min-height:60px;padding:12px 18px;border-radius:14px;border:2px solid var(--line);background:#fff;cursor:pointer;font-size:20px}
+.opt .bol{flex:0 0 28px;height:28px;border-radius:50%;border:2px solid var(--soft);display:grid;place-items:center}
+.opt.multi .bol{border-radius:7px}
+.opt.sel{border-color:var(--oranje);background:var(--info-soft)}
+.opt.sel .bol{background:var(--oranje);border-color:var(--oranje)}
+.opt.sel .bol::after{content:"";width:10px;height:10px;border-radius:50%;background:#fff}
+.opt.ok{border-color:var(--good);background:var(--good-soft)}
+.opt.no{border-color:var(--bad);background:var(--bad-soft)}
+
+.fb{border-radius:12px;padding:14px 16px;font-size:19px}
+.fb.good{background:var(--good-soft);border-left:6px solid var(--good)}
+.fb.bad{background:var(--bad-soft);border-left:6px solid var(--bad)}
+.fb.info{background:var(--info-soft);border-left:6px solid var(--navy)}
+
+.voortgang{height:12px;border-radius:999px;background:var(--line);overflow:hidden}
+.voortgang>i{display:block;height:100%;background:var(--accent);border-radius:999px}
+
+.kleuren{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
+.kleur{min-height:110px;border-radius:16px;border:4px solid transparent;color:#fff;font-family:var(--display);font-weight:800;font-size:26px;cursor:pointer;box-shadow:0 6px 14px rgba(0,0,0,.12)}
+.kleur.geel{color:#3a2c00}
+
+.taken{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
+.taak{display:flex;flex-direction:column;gap:6px;text-align:left;padding:18px;border-radius:16px;border:2px solid var(--line);background:#fff;cursor:pointer;min-height:150px}
+.taak .nr{font-family:var(--display);font-weight:800;font-size:32px;color:var(--kleur);line-height:1}
+.taak .st{margin-top:auto;font-weight:700;font-size:16px;color:var(--soft)}
+.taak.klaar{border-color:var(--good);background:var(--good-soft);cursor:default}
+.taak.klaar .st{color:var(--good)}
+.taak.volgende{border-color:var(--oranje);box-shadow:0 0 0 3px rgba(240,130,5,.25)}
+
+.groot{font-family:var(--display);font-weight:800;font-size:clamp(56px,12vw,96px);color:var(--oranje);line-height:1}
+.plek{font-family:var(--display);font-weight:800;font-size:clamp(32px,6vw,48px);color:var(--kleur);text-align:center;padding:20px;border:4px dashed var(--kleur);border-radius:16px}
+.foto{width:100%;max-height:62vh;object-fit:contain;border-radius:12px;background:#000}
+.center{text-align:center;align-items:center}
+
+.lees{display:inline-flex;align-items:center;gap:6px;border:2px solid var(--line);background:#fff;border-radius:999px;padding:4px 14px;font-size:15px;cursor:pointer;color:var(--soft)}
+.lees svg{width:18px;height:18px}
+
+table.codes{width:100%;border-collapse:collapse;font-size:17px}
+table.codes td{border-top:1px solid var(--line);padding:8px 6px;vertical-align:top}
+table.codes td:first-child{font-weight:700;white-space:nowrap}
+
+.toastbox{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:60;display:flex;flex-direction:column;gap:8px;align-items:center}
+.toast{background:var(--ink);color:#fff;padding:12px 20px;border-radius:12px;font-size:18px;box-shadow:0 8px 20px rgba(0,0,0,.25)}
+canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
+.foot{display:flex;justify-content:center;gap:16px;margin-top:8px}
+.spin{display:inline-block;width:20px;height:20px;border:3px solid var(--line);border-top-color:var(--navy);border-radius:50%;animation:sp 1s linear infinite;vertical-align:-4px;margin-right:8px}
+@keyframes sp{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><div class="brand">Onderzoek het Vellesan<small>Escape room · Vellesan College</small></div><div id="chip"></div></div></header>
+<div class="wrap"><main id="app"></main></div>
+<div class="toastbox" id="toastbox"></div>
+<canvas id="confetti"></canvas>
+<script>
+"use strict";
+/* =========================================================
+   INSTELLINGEN (door de docent aan te passen)
+   ========================================================= */
+const CONFIG = {
+  WORKER_URL: "https://escape-room-ai.nakijker-worker.workers.dev", // AI-nakijker voor startvraag 8. Leeg = nakijken op trefwoorden.
+  VAK: "onderzoeksvaardigheden", NIVEAU: "groep 7 en 8",
+  DOCENTMODUS: "boersen",     // code om het docentscherm te openen (codes zien, iPad resetten)
+  FOTOCODE: "BADGE",          // code die de docent intypt na het zien van de groepsfoto
+  OPEN_DAG: "12 februari 2027",
+  /* Kleuren van de groepen. plek = waar de groep naartoe gaat voor de groepsfoto (stap 6).
+     volgorde = in welke volgorde de groep stap 2 t/m 5 ziet, zodat niet iedereen tegelijk bij de puzzel staat. */
+  KLEUREN: [
+    {id: "rood",   naam: "Rood",   hex: "#d63a2f", plek: "Ga naar de plek die de docent aanwijst", volgorde: [2,3,4,5]},
+    {id: "blauw",  naam: "Blauw",  hex: "#2563c9", plek: "Ga naar de plek die de docent aanwijst", volgorde: [3,4,5,2]},
+    {id: "groen",  naam: "Groen",  hex: "#1f8a4c", plek: "Ga naar de plek die de docent aanwijst", volgorde: [4,5,2,3]},
+    {id: "geel",   naam: "Geel",   hex: "#f2c21b", plek: "Ga naar de plek die de docent aanwijst", volgorde: [5,2,3,4]},
+    {id: "oranje", naam: "Oranje", hex: "#ee7d1f", plek: "Ga naar de plek die de docent aanwijst", volgorde: [2,4,3,5]},
+    {id: "paars",  naam: "Paars",  hex: "#7b3fb5", plek: "Ga naar de plek die de docent aanwijst", volgorde: [3,5,4,2]}
+  ]
+};
+
+/* =========================================================
+   STAP 1: STARTVRAGEN (ieder kind alleen)
+   ========================================================= */
+const STARTVRAGEN = [
+  {type: "mc", q: "Het Vellesan College staat in IJmuiden. Is dat juist of onjuist?", opts: ["Juist", "Onjuist"], goed: 0, uitleg: "Het Vellesan College staat in IJmuiden."},
+  {type: "mc", q: "Hoe lang duurt de brugperiode op het Vellesan?", opts: ["1 jaar", "2 jaar", "3 jaar"], goed: 1, uitleg: "De brugperiode duurt 2 jaar."},
+  {type: "mc", q: "Hoeveel peerleaders heeft elke brugklas?", opts: ["1", "2", "3"], goed: 1, uitleg: "Elke brugklas heeft 2 peerleaders."},
+  {type: "mc", q: "Wat doen alle eerste klassen in oktober?", opts: ["Schaatsen", "Bowlen", "Zwemmen"], goed: 1, uitleg: "In oktober gaan alle eerste klassen bowlen."},
+  {type: "mc", q: "Wat is een peerleader?", opts: ["Een docent die je helpt", "Een leerling uit klas 2 die brugklassers helpt", "De baas van de school"], goed: 1, uitleg: "Een peerleader is een leerling uit klas 2 die brugklassers helpt."},
+  {type: "mc", q: "Je leest op een onbekende website dat brugklassers op het Vellesan geen huiswerk krijgen. Wat doe je?", opts: ["Ik geloof het meteen", "Ik check het op de website van de school", "Ik stuur het door naar mijn vrienden"], goed: 1, uitleg: "Check het altijd bij een betrouwbare bron, zoals de website van de school."},
+  {type: "multi", q: "Waaraan kun je een AI-foto soms herkennen? Kies er twee.", opts: ["Rare vingers", "De foto is in kleur", "Wazige of foute tekst op een bord", "Er staan mensen op"], goed: [0, 2], uitleg: "Let op rare vingers en op tekst die net niet klopt."},
+  {type: "open", q: "Noem twee dingen die je kunt doen om te checken of informatie klopt.",
+   crit: "Het kind noemt minstens twee verschillende manieren om te controleren of informatie klopt. Voorbeelden: kijken wie het gemaakt heeft, kijken waar het staat, de datum checken, een tweede bron zoeken, het opzoeken op een betrouwbare website (zoals die van de school), het vragen aan iemand die het weet (juf, meester, ouders). Spelling telt niet. Wees mild: dit zijn kinderen uit groep 7 en 8 van de basisschool.",
+   voorbeeld: "Ik zoek het op een andere website op en ik vraag het aan mijn juf.",
+   uitleg: "Je kunt bijvoorbeeld een tweede bron zoeken, kijken wie het maakte of het vragen aan iemand die het weet."}
+];
+// Reserve-nakijker als de AI niet bereikbaar is: twee verschillende groepen trefwoorden = goed.
+const TREFWOORDEN = [
+  ["bron", "andere website", "tweede", "nog een", "andere site", "vergelijk"],
+  ["vraag", "vragen", "juf", "meester", "docent", "leraar", "ouders", "mama", "papa", "moeder", "vader", "iemand"],
+  ["wie", "maker", "gemaakt", "schrijver", "geschreven", "afzender"],
+  ["datum", "wanneer", "oud", "nieuw", "jaar"],
+  ["google", "opzoeken", "zoek", "internet", "website", "site", "school"],
+  ["boek", "boekje", "krant", "nieuws", "encyclopedie", "wikipedia"],
+  ["echt", "betrouw", "officieel", "klopt"]
+];
+
+/* =========================================================
+   STAP 2 T/M 5: CODES (groep, één iPad per kleur)
+   ========================================================= */
+const norm = s => String(s || "").toUpperCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^A-Z0-9]/g, "");
+const TAKEN = {
+  2: {titel: "De nepfoto", kort: "Welke werkweekfoto is nep?",
+      tekst: "Aan de muur hangen vier foto's van de werkweek in Berlijn. Eén foto is nep! Hij is met AI veranderd. Kijk goed en gebruik hoofdstuk 7 en 9 van je boekje. Typ de code die op de nepfoto staat.",
+      plaats: "Typ de code van de nepfoto", code: "ZEBRA",
+      fout: v => ({GIRAF: "Die foto is echt. Hij staat ook in je boekje (hoofdstuk 7).", PANDA: "Die foto is echt. Hij staat ook in je boekje (hoofdstuk 7).", TIJGER: "Die foto is echt. Kijk nog eens goed naar de andere foto's."})[v] || "Kijk naar kleine dingen, zoals wielen en letters.",
+      hints: ["Twee foto's staan ook in je boekje. Die zijn dus echt.", "Kijk naar kleine dingen, zoals de wielen van een fiets en letters op een bord."]},
+  3: {titel: "De krant en de woordzoeker", kort: "Zoek 5 fouten in de krant",
+      tekst: "In de twee krantenartikelen staan 5 fouten. Zoek in je boekje wat wél klopt. Streep die goede woorden weg in de woordzoeker. De letters die overblijven vormen een zin. Typ die zin in.",
+      plaats: "Typ de zin uit de woordzoeker", code: "CHECKALTIJDJEBRONNEN",
+      fout: v => v.startsWith("CHECK") ? "Je bent goed op weg! Lees alle letters die overblijven, van links naar rechts, rij voor rij." : "Dat is nog niet goed. Lees de letters die overblijven, van links naar rechts.",
+      hints: ["De goede woorden staan alleen van links naar rechts of van boven naar beneden.", "Er blijven 20 letters over. De zin begint met CHECK."]},
+  4: {titel: "De puzzel", kort: "Eén puzzelstukje klopt niet",
+      tekst: "Leg de puzzel van het schoolgebouw aan de Briniostraat. Vergelijk hem met de echte foto in je boekje (hoofdstuk 1). Eén stukje is met AI veranderd! Draai dat stukje om en typ het nummer in.",
+      plaats: "Typ het nummer van het foute stukje", code: "18", cijfers: true,
+      fout: v => v === "34" ? "Dat is het nummer van een oude puzzel. Draai het foute stukje om en kijk goed." : "Dat stukje klopt wel. Vergelijk de kleuren goed met de foto in je boekje.",
+      hints: ["Kijk vooral naar de bovenkant van het gebouw.", "Kijk naar de toren. Heeft alles dezelfde kleur als in je boekje?"]},
+  5: {titel: "Het jaartal", kort: "Zoek een jaartal op",
+      tekst: "In welk jaar werd de school het Vellesan College? Zoek het op in je boekje of op Google.",
+      plaats: "Typ het jaartal", code: "1984", cijfers: true,
+      fout: v => v === "989" || v === "0989" ? "Lees de vraag nog eens. Vraag je naar de plaats of naar de school?" : "Dat is niet het goede jaar. Kijk in hoofdstuk 2 van je boekje.",
+      hints: ["Het staat in hoofdstuk 2 van je boekje.", "Let op: de vraag gaat over de school, niet over de plaats Velsen."]}
+};
+
+/* =========================================================
+   TOESTAND
+   ========================================================= */
+const LS = "vellesan-8dec-v1";
+const fresh = () => ({fase: "start", naam: "", vi: 0, antw: {}, score: 0, kleur: null, open: null, klaar: {}, pogingen: {}, fotoKlaar: false, docent: false});
+let S = load() || fresh();
+let foto = null; // de groepsfoto staat alleen in het geheugen van de iPad. Hij wordt nooit verstuurd of opgeslagen.
+let cur = {};    // tijdelijke invoer op het scherm
+function save(){ try { localStorage.setItem(LS, JSON.stringify(S)); } catch(e){} }
+function load(){ try { const j = localStorage.getItem(LS); if (j) return Object.assign(fresh(), JSON.parse(j)); } catch(e){} return null; }
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function toast(t){ const el = document.createElement("div"); el.className = "toast"; el.textContent = t; $("#toastbox").appendChild(el); setTimeout(() => el.remove(), 3000); }
+const kleur = () => CONFIG.KLEUREN.find(k => k.id === S.kleur);
+const LEES = `<button class="lees" data-act="lees" aria-label="Lees voor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 010 7M19 5a10 10 0 010 14"/></svg>Lees voor</button>`;
+
+/* =========================================================
+   SCHERMEN
+   ========================================================= */
+function render(){
+  const k = kleur();
+  document.documentElement.style.setProperty("--kleur", k ? k.hex : "#f08205");
+  $("#chip").innerHTML = S.fase === "vragen" ? `<span class="pill">Vraag ${S.vi + 1} van ${STARTVRAGEN.length}</span>`
+    : k ? `<span class="pill"><span class="dot"></span>Groep ${esc(k.naam)} · ${Object.keys(S.klaar).length} van 4 codes</span>` : "";
+  const V = {start: vStart, naam: vNaam, vragen: vVraag, score: vScore, kleur: vKleur, hub: vHub, taak: vTaak, plek: vPlek, groepsfoto: vFoto, feest: vFeest, docent: vDocent};
+  $("#app").innerHTML = (V[S.fase] || vStart)();
+  save();
+  const f = $("#app [autofocus]"); if (f) setTimeout(() => f.focus(), 50);
+  if (S.fase === "groepsfoto" && foto) { const img = $("#fotoImg"); if (img) img.src = foto; }
+}
+
+function vStart(){
+  return `<section class="card stack">
+    <span class="tag">Escape room</span>
+    <h1>Onderzoek het Vellesan</h1>
+    <p>Welkom! Vandaag ben jij een onderzoeker. Je zoekt uit wat waar is en wat nep is. Lukt het jullie om alle codes te kraken?</p>
+    <div class="row">
+      <button class="btn go" data-act="naarNaam">Start: de startvragen</button>
+      <button class="btn" data-act="naarKleur">We zijn een groep: kies je kleur</button>
+    </div>
+  </section>
+  <div class="foot"><button class="link" data-act="docent">Docent</button></div>`;
+}
+
+function vNaam(){
+  return `<section class="card stack">
+    <span class="tag">Stap 1 · Startvragen</span>
+    <h2>Wat is je voornaam?</h2>
+    <p class="lead">Je beantwoordt ${STARTVRAGEN.length} vragen. Pak je boekje erbij! Wie de meeste vragen goed heeft, mag als eerste een kleur kiezen.</p>
+    <input type="text" id="naam" maxlength="30" autocomplete="off" autocapitalize="words" placeholder="Je voornaam" value="${esc(S.naam)}" autofocus>
+    <div class="row"><button class="btn go" data-act="startVragen">Begin</button></div>
+  </section>
+  <div class="foot"><button class="link" data-act="home">Terug</button></div>`;
+}
+
+function vVraag(){
+  const d = STARTVRAGEN[S.vi], a = S.antw[S.vi];
+  const klaar = a !== undefined;
+  let body = "";
+  if (d.type === "mc" || d.type === "multi") {
+    const sel = cur.sel || [];
+    body = `<div class="opts">${d.opts.map((o, i) => {
+      let cls = "opt" + (d.type === "multi" ? " multi" : "");
+      if (klaar) {
+        const goed = d.type === "multi" ? d.goed.includes(i) : d.goed === i;
+        const gekozen = d.type === "multi" ? a.keuze.includes(i) : a.keuze === i;
+        if (goed) cls += " ok"; else if (gekozen) cls += " no";
+      } else if (sel.includes(i)) cls += " sel";
+      return `<button class="${cls}" data-act="kies" data-i="${i}" ${klaar ? "disabled" : ""}><span class="bol"></span><span>${esc(o)}</span></button>`;
+    }).join("")}</div>`;
+  } else {
+    body = `<textarea id="open" maxlength="600" placeholder="Schrijf hier je antwoord" ${klaar || cur.busy ? "disabled" : ""}>${esc(klaar ? a.tekst : (cur.tekst || ""))}</textarea>`;
+  }
+  let fb = "";
+  if (klaar) fb = a.goed ? `<div class="fb good"><b>Goed zo!</b> ${esc(a.fb || d.uitleg)}</div>` : `<div class="fb bad"><b>Helaas, niet goed.</b> ${esc(a.fb || d.uitleg)}</div>`;
+  else if (cur.msg) fb = cur.msg;
+  const knop = klaar
+    ? `<button class="btn go" data-act="volgende" autofocus>${S.vi + 1 < STARTVRAGEN.length ? "Volgende vraag" : "Bekijk je score"}</button>`
+    : cur.busy ? `<button class="btn go" disabled><span class="spin"></span>De computer kijkt je antwoord na...</button>`
+    : `<button class="btn go" data-act="check">Klaar, kijk na</button>`;
+  return `<section class="card stack">
+    <div class="voortgang"><i style="width:${(S.vi / STARTVRAGEN.length) * 100}%"></i></div>
+    <div class="row" style="justify-content:space-between"><span class="tag">Vraag ${S.vi + 1}${d.type === "multi" ? " · kies er twee" : ""}</span>${LEES}</div>
+    <h2 class="leestekst">${esc(d.q)}</h2>
+    ${body}${fb}
+    <div class="row">${knop}</div>
+  </section>`;
+}
+
+function vScore(){
+  return `<section class="card stack center">
+    <span class="tag">Klaar, ${esc(S.naam)}!</span>
+    <p>Jouw score:</p>
+    <div class="groot">${S.score} <span style="font-size:.45em;color:var(--soft)">van ${STARTVRAGEN.length}</span></div>
+    <p>Laat dit scherm zien aan de docent. Wie de meeste punten heeft, kiest als eerste een kleur.</p>
+    <div class="row" style="justify-content:center"><button class="btn navy" data-act="naarKleur">Verder: kies je kleur</button></div>
+  </section>`;
+}
+
+function vKleur(){
+  return `<section class="card stack">
+    <span class="tag">Jullie groep</span>
+    <h2>Welke kleur is jullie groep?</h2>
+    <p class="lead">Kies de kleur die jullie van de docent hebben gekregen.</p>
+    <div class="kleuren">${CONFIG.KLEUREN.map(k => `<button class="kleur ${k.id}" style="background:${k.hex}" data-act="kleur" data-k="${k.id}">${esc(k.naam)}</button>`).join("")}</div>
+  </section>
+  <div class="foot"><button class="link" data-act="home">Terug</button></div>`;
+}
+
+function volgorde(){ return (kleur() || CONFIG.KLEUREN[0]).volgorde; }
+function vHub(){
+  const v = volgorde(), volg = v.find(n => !S.klaar[n]);
+  return `<section class="card stack">
+    <span class="tag">Groep ${esc(kleur().naam)}</span>
+    <h2>Kraak de 4 codes</h2>
+    <p class="lead">Begin bij de opdracht met de oranje rand. Daarna mag je zelf kiezen. Is een plek druk? Doe dan eerst een andere opdracht.</p>
+    <div class="taken">${v.map((n, i) => {
+      const t = TAKEN[n], ok = S.klaar[n];
+      return `<button class="taak ${ok ? "klaar" : n === volg ? "volgende" : ""}" data-act="taak" data-n="${n}" ${ok ? "disabled" : ""}>
+        <span class="nr">${i + 1}</span><b>${esc(t.titel)}</b><span class="lead" style="font-size:17px">${esc(t.kort)}</span>
+        <span class="st">${ok ? "✓ Code gekraakt" : "Nog te doen"}</span></button>`;
+    }).join("")}</div>
+  </section>`;
+}
+
+function vTaak(){
+  const n = S.open, t = TAKEN[n], p = S.pogingen[n] || 0;
+  const hints = t.hints.slice(0, Math.min(t.hints.length, Math.floor(p / 2)));
+  return `<section class="card stack">
+    <div class="row" style="justify-content:space-between"><span class="tag">Opdracht: ${esc(t.titel)}</span>${LEES}</div>
+    <p class="leestekst" style="font-size:22px">${esc(t.tekst)}</p>
+    <div class="inl"><input type="text" id="code" ${t.cijfers ? 'inputmode="numeric"' : 'autocapitalize="characters"'} autocomplete="off" autocorrect="off" spellcheck="false" placeholder="${esc(t.plaats)}" autofocus>
+      <button class="btn go" data-act="checkCode">Check</button></div>
+    ${cur.msg || ""}
+    ${hints.map((h, i) => `<div class="fb info"><b>Hint ${i + 1}:</b> ${esc(h)}</div>`).join("")}
+  </section>
+  <div class="foot"><button class="link" data-act="hub">Terug naar de opdrachten</button></div>`;
+}
+
+function vPlek(){
+  const k = kleur();
+  return `<section class="card stack center">
+    <span class="tag">Alle 4 codes gekraakt!</span>
+    <h2>Goed gedaan, groep ${esc(k.naam)}!</h2>
+    <p>Jullie laatste opdracht wacht op deze plek:</p>
+    <div class="plek">${esc(k.plek)}</div>
+    <p class="lead">Neem de iPad mee. Ben je er? Druk dan op de knop.</p>
+    <div class="row" style="justify-content:center"><button class="btn go" data-act="naarFoto">We zijn er!</button></div>
+  </section>`;
+}
+
+function vFoto(){
+  return `<section class="card stack">
+    <span class="tag">Laatste opdracht</span>
+    <h2>Maak een groepsfoto</h2>
+    <p>Vorm samen met je lichaam de letter <b>V</b> van Vellesan. Iedereen moet op de foto!</p>
+    <input type="file" id="cam" accept="image/*" capture="environment" style="display:none">
+    ${foto ? `<img id="fotoImg" class="foto" alt="Jullie groepsfoto">
+      <div class="fb info"><b>Laat deze foto zien aan de docent.</b> De docent typt dan een code in.</div>
+      <div class="inl"><input type="text" id="dcode" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Code van de docent">
+        <button class="btn go" data-act="fotoCode">Klaar</button></div>
+      <div class="row"><button class="btn small" data-act="camera">Maak een nieuwe foto</button></div>`
+    : `<div class="row"><button class="btn go" data-act="camera">📷 Maak groepsfoto</button></div>`}
+    <p class="lead" style="font-size:15px">De foto blijft alleen op dit scherm. Hij wordt niet opgeslagen en niet verstuurd.</p>
+  </section>`;
+}
+
+function vFeest(){
+  return `<section class="card stack center">
+    <span class="tag">Gelukt!</span>
+    <h1>Jullie hebben het Vellesan onderzocht!</h1>
+    <p style="font-size:24px">Haal je <b>prébadge</b> op voor je Vellesan Ontdekt-paspoort.</p>
+    <p>Neem hem mee naar de open dag op <b>${esc(CONFIG.OPEN_DAG)}</b>. Tot dan!</p>
+    <div class="fb info" style="text-align:left"><b>Wat heb je geleerd?</b> Check altijd je bronnen. Niet alles wat je ziet of leest, is echt.</div>
+  </section>
+  <div class="foot"><button class="link" data-act="docent">Docent</button></div>`;
+}
+
+function vDocent(){
+  if (!S.docent) return `<section class="card stack">
+    <h2>Docent</h2><p class="lead">Typ de docentcode.</p>
+    <div class="inl"><input type="text" id="dm" autocomplete="off" autocapitalize="none" autofocus><button class="btn go" data-act="dmOpen">Open</button></div>
+  </section><div class="foot"><button class="link" data-act="terug">Terug</button></div>`;
+  return `<section class="card stack">
+    <h2>Docentscherm</h2>
+    <p class="lead">Status van deze iPad: ${S.kleur ? "groep " + esc(kleur().naam) + ", " + Object.keys(S.klaar).length + " van 4 codes" : S.naam ? esc(S.naam) + ", startvragen, score " + S.score : "nog niet begonnen"}. AI-nakijker: ${CONFIG.WORKER_URL ? "aan" : "uit (trefwoorden)"}.</p>
+    <table class="codes">
+      <tr><td>Stap 2 nepfoto</td><td><b>ZEBRA</b> (foto C, fietstocht: voorwiel zonder spaken). Echt: GIRAF, PANDA, TIJGER</td></tr>
+      <tr><td>Stap 3 krant</td><td><b>CHECK ALTIJD JE BRONNEN</b> (spaties en hoofdletters tellen niet)</td></tr>
+      <tr><td>Stap 4 puzzel</td><td><b>18</b> (koepelstukje, bovenste rij, 5e van links)</td></tr>
+      <tr><td>Stap 5 jaartal</td><td><b>1984</b> (989 geeft een hint)</td></tr>
+      <tr><td>Stap 7 groepsfoto</td><td>docent typt <b>${esc(CONFIG.FOTOCODE)}</b></td></tr>
+      <tr><td>Plekken</td><td>${CONFIG.KLEUREN.map(k => esc(k.naam) + ": " + esc(k.plek)).join("<br>")}</td></tr>
+    </table>
+    <div class="row">
+      <button class="btn small" data-act="terug">Terug naar het spel</button>
+      <button class="btn small" data-act="slaOver">Sla de huidige opdracht over</button>
+      <button class="btn small go" data-act="reset">Reset deze iPad</button>
+    </div>
+  </section>`;
+}
+
+/* =========================================================
+   NAKIJKEN
+   ========================================================= */
+function trefwoordNakijk(text){
+  const t = " " + text.toLowerCase() + " ";
+  return TREFWOORDEN.filter(g => g.some(w => t.includes(w))).length >= 2;
+}
+async function nakijkAI(d, text){
+  if (CONFIG.WORKER_URL) {
+    for (let poging = 0; poging < 2; poging++) {
+      try {
+        const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 15000);
+        const r = await fetch(CONFIG.WORKER_URL, {method: "POST", headers: {"Content-Type": "application/json"}, signal: ctl.signal,
+          body: JSON.stringify({vak: CONFIG.VAK, niveau: CONFIG.NIVEAU, vraag: d.q, voorbeeld: d.voorbeeld, criteria: [{id: 0, tekst: d.crit}], antwoord: text.slice(0, 600)})});
+        clearTimeout(to);
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error("status " + r.status);
+        return {goed: !!(j.resultaten && (j.resultaten[0] === true || j.resultaten["0"] === true)), fb: String(j.feedback || "")};
+      } catch(e) { await new Promise(r => setTimeout(r, 700)); }
+    }
+  }
+  const goed = trefwoordNakijk(text);
+  return {goed, fb: goed ? "Dat zijn goede manieren om informatie te checken." : d.uitleg};
+}
+
+async function check(){
+  const d = STARTVRAGEN[S.vi];
+  if (d.type === "mc") {
+    if (!cur.sel || !cur.sel.length) { cur.msg = `<div class="fb info">Kies eerst een antwoord.</div>`; render(); return; }
+    S.antw[S.vi] = {keuze: cur.sel[0], goed: cur.sel[0] === d.goed};
+  } else if (d.type === "multi") {
+    if (!cur.sel || cur.sel.length !== 2) { cur.msg = `<div class="fb info">Kies er precies twee.</div>`; render(); return; }
+    const goed = d.goed.every(g => cur.sel.includes(g));
+    S.antw[S.vi] = {keuze: cur.sel.slice(), goed};
+  } else {
+    const text = ($("#open").value || "").trim(); cur.tekst = text;
+    if (text.length < 4) { cur.msg = `<div class="fb info">Schrijf eerst je antwoord op.</div>`; render(); return; }
+    cur.busy = true; cur.msg = ""; render();
+    const vi = S.vi, res = await nakijkAI(d, text);
+    if (S.fase !== "vragen" || S.vi !== vi) return;
+    cur.busy = false;
+    S.antw[S.vi] = {tekst: text, goed: res.goed, fb: res.fb};
+  }
+  S.score = Object.values(S.antw).filter(a => a.goed).length;
+  render();
+}
+
+function checkCode(){
+  const n = S.open, t = TAKEN[n], v = norm($("#code").value);
+  if (!v) { cur.msg = `<div class="fb info">Typ eerst een code.</div>`; render(); return; }
+  if (v === norm(t.code)) {
+    S.klaar[n] = true; cur = {};
+    if (Object.keys(S.klaar).length >= 4) { S.fase = "plek"; confetti(); }
+    else { S.fase = "hub"; toast("Goed! Code gekraakt."); }
+    render(); return;
+  }
+  S.pogingen[n] = (S.pogingen[n] || 0) + 1;
+  const extra = S.pogingen[n] % 2 === 0 && S.pogingen[n] / 2 <= t.hints.length ? " Er staat een nieuwe hint voor je klaar." : "";
+  cur.msg = `<div class="fb bad"><b>Nog niet goed.</b> ${esc(t.fout(v))}${extra}</div>`;
+  render();
+}
+
+/* =========================================================
+   KNOPPEN
+   ========================================================= */
+const A = {
+  home(){ S.fase = "start"; cur = {}; render(); },
+  naarNaam(){ S.fase = "naam"; render(); },
+  startVragen(){ const n = ($("#naam").value || "").trim(); if (!n) { toast("Typ eerst je voornaam."); return; } S.naam = n; S.fase = "vragen"; S.vi = 0; S.antw = {}; S.score = 0; cur = {}; render(); },
+  kies(el){
+    const d = STARTVRAGEN[S.vi], i = Number(el.dataset.i); cur.msg = "";
+    if (d.type === "multi") { cur.sel = cur.sel || []; cur.sel = cur.sel.includes(i) ? cur.sel.filter(x => x !== i) : cur.sel.concat(i).slice(-2); }
+    else cur.sel = [i];
+    render();
+  },
+  check(){ check(); },
+  volgende(){ cur = {}; if (S.vi + 1 < STARTVRAGEN.length) S.vi++; else { S.fase = "score"; if (S.score >= 6) confetti(); } render(); window.scrollTo(0, 0); },
+  naarKleur(){ S.fase = "kleur"; render(); },
+  kleur(el){ S.kleur = el.dataset.k; S.fase = "hub"; render(); },
+  hub(){ S.fase = "hub"; cur = {}; render(); },
+  taak(el){ S.open = Number(el.dataset.n); S.fase = "taak"; cur = {}; render(); },
+  checkCode(){ checkCode(); },
+  naarFoto(){ S.fase = "groepsfoto"; render(); },
+  camera(){ $("#cam").click(); },
+  fotoCode(){
+    if (norm($("#dcode").value) === norm(CONFIG.FOTOCODE)) { if (foto) URL.revokeObjectURL(foto); foto = null; S.fotoKlaar = true; S.fase = "feest"; render(); confetti(); }
+    else toast("Die code klopt niet. Vraag het aan de docent.");
+  },
+  docent(){ S.vorige = S.fase; S.fase = "docent"; S.docent = false; render(); },
+  dmOpen(){ if (($("#dm").value || "").trim().toLowerCase() === CONFIG.DOCENTMODUS.toLowerCase()) { S.docent = true; render(); } else toast("Die code klopt niet."); },
+  terug(){ S.docent = false; S.fase = S.vorige && S.vorige !== "docent" ? S.vorige : "start"; render(); },
+  slaOver(){
+    S.docent = false;
+    if (S.vorige === "taak" && S.open) { S.klaar[S.open] = true; S.fase = Object.keys(S.klaar).length >= 4 ? "plek" : "hub"; }
+    else if (S.vorige === "groepsfoto") { S.fase = "feest"; }
+    else if (S.vorige === "vragen") { S.fase = "score"; }
+    else { S.fase = S.vorige || "start"; toast("Hier valt niets over te slaan."); }
+    cur = {}; render();
+  },
+  reset(){ try { localStorage.removeItem(LS); } catch(e){} S = fresh(); cur = {}; if (foto) URL.revokeObjectURL(foto); foto = null; render(); toast("Deze iPad is gereset."); },
+  lees(){ leesVoor(); }
+};
+
+document.addEventListener("click", e => {
+  const el = e.target.closest("[data-act]"); if (!el || el.disabled) return;
+  const f = A[el.dataset.act]; if (f) f(el);
+});
+document.addEventListener("keydown", e => {
+  if (e.key !== "Enter" || e.target.tagName === "TEXTAREA") return;
+  const id = e.target.id;
+  if (id === "naam") A.startVragen(); else if (id === "code") A.checkCode(); else if (id === "dcode") A.fotoCode(); else if (id === "dm") A.dmOpen();
+});
+document.addEventListener("input", e => { if (e.target.id === "open") cur.tekst = e.target.value; });
+document.addEventListener("change", e => {
+  if (e.target.id !== "cam" || !e.target.files || !e.target.files[0]) return;
+  if (foto) URL.revokeObjectURL(foto);
+  foto = URL.createObjectURL(e.target.files[0]); // alleen lokaal tonen
+  e.target.value = "";
+  render();
+});
+
+function leesVoor(){
+  if (!("speechSynthesis" in window)) { toast("Voorlezen werkt niet op dit apparaat."); return; }
+  speechSynthesis.cancel();
+  const parts = [...document.querySelectorAll("#app .leestekst, #app .opt span:last-child")].map(x => x.textContent);
+  const u = new SpeechSynthesisUtterance(parts.join(". "));
+  u.lang = "nl-NL"; u.rate = .95;
+  const v = speechSynthesis.getVoices().find(v => /^nl/i.test(v.lang)); if (v) u.voice = v;
+  speechSynthesis.speak(u);
+}
+
+function confetti(){
+  const c = $("#confetti"), g = c.getContext("2d"); c.width = innerWidth; c.height = innerHeight;
+  const cols = ["#f08205", "#1d1d1b", "#1f8a4c", "#d63a2f", "#f2c21b", "#7b3fb5"];
+  const P = Array.from({length: 140}, () => ({x: Math.random() * c.width, y: -20 - Math.random() * c.height * .6, vx: (Math.random() - .5) * 3, vy: 2 + Math.random() * 4, s: 6 + Math.random() * 8, r: Math.random() * 6, c: cols[Math.floor(Math.random() * cols.length)]}));
+  let t = 0;
+  (function loop(){ g.clearRect(0, 0, c.width, c.height); P.forEach(p => { p.x += p.vx; p.y += p.vy; p.r += .1; g.save(); g.translate(p.x, p.y); g.rotate(p.r); g.fillStyle = p.c; g.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); g.restore(); });
+    if (++t < 200) requestAnimationFrame(loop); else g.clearRect(0, 0, c.width, c.height); })();
+}
+
+(function init(){
+  if (S.fase === "docent") S.fase = "start";
+  if (S.fase === "groepsfoto") foto = null; // na herladen is de foto weg (privacy)
+  S.docent = false;
+  render();
+})();
+window.__V = {get S(){ return S; }, A, TAKEN, STARTVRAGEN, CONFIG, norm, trefwoordNakijk};
+</script>
+</body>
+</html>
